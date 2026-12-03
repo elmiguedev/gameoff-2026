@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import type { TranslationKey } from '../../i18n/i18n';
+import { getShiftSide, type ShiftSide } from '../../input/ShiftKey';
 
-export type ShiftSide = 'left' | 'right';
+export type { ShiftSide } from '../../input/ShiftKey';
 
 export interface RoomProgress {
   firstShiftSide?: ShiftSide;
@@ -72,7 +73,7 @@ export default abstract class RoomBaseStrategy {
   }
 
   handleKeyDown(event: KeyboardEvent): void {
-    const side = RoomBaseStrategy.getShiftSide(event.code);
+    const side = getShiftSide(event);
     if (!side) {
       this.onKeyDown(event);
       return;
@@ -93,7 +94,7 @@ export default abstract class RoomBaseStrategy {
   }
 
   handleKeyUp(event: KeyboardEvent): void {
-    const side = RoomBaseStrategy.getShiftSide(event.code);
+    const side = getShiftSide(event);
     if (!side) {
       this.onKeyUp(event);
       return;
@@ -162,10 +163,4 @@ export default abstract class RoomBaseStrategy {
   protected abstract onShiftDown(side: ShiftSide, event: KeyboardEvent): void;
 
   protected onShiftUp(_side: ShiftSide, _event: KeyboardEvent): void {}
-
-  static getShiftSide(code: string): ShiftSide | undefined {
-    if (code === 'ShiftLeft') return 'left';
-    if (code === 'ShiftRight') return 'right';
-    return undefined;
-  }
 }

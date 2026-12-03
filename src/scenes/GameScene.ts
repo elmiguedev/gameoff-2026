@@ -3,6 +3,7 @@ import RoomFactory from '../rooms/RoomFactory';
 import RoomBaseStrategy, { type RoomActions, type RoomProgress, type ShiftSide } from '../rooms/strategies/RoomBaseStrategy';
 import { MORSE_SIGNAL_EVENT } from '../input/MorseInputComponent';
 import { morseInput } from '../input/MorseInputComponent';
+import { getShiftSide } from '../input/ShiftKey';
 import { AudioManager } from '../audio/AudioManager';
 import AudioToggleEntity from '../entities/AudioToggleEntity';
 import ControlMonitorEntity from '../entities/ControlMonitorEntity';
@@ -14,11 +15,13 @@ import { REWARDED_HINTS } from '../content/rewardedHints';
 import { rewardedHintService } from '../ads/RewardedHintService';
 import BootloaderScene from './BootloaderScene';
 import { t, type TranslationKey } from '../i18n/i18n';
+import type { SavedGameProgress } from '../progress/SavedGameProgress';
 
 interface GameSceneData {
   backdoorAttempt?: boolean;
   enteredControlRoomEarly?: boolean;
   entryShiftAlreadyReleased?: boolean;
+  savedProgress?: SavedGameProgress;
 }
 
 interface PendingShiftPress {
@@ -80,8 +83,9 @@ export default class GameScene extends Phaser.Scene {
     this.currentRoomNumber = 0;
     this.roomCompleted = false;
     this.showingPrototypeEnd = false;
-    this.returningToStart = false;
-    this.narrationPhase = this.registry.get('narrator-replay-active') === true ? 'replay' : 'normal';
+    this.returningToStart = data.savedProgress?.returningToStart ?? false;
+    this.narrationPhase = data.savedProgress?.narrationPhase
+      ?? (this.registry.get('narrator-replay-active') === true ? 'replay' : 'normal');
     this.roomNarrationIndex = 0;
     this.inControlRoom = false;
     this.endingTransitionInProgress = false;
@@ -93,11 +97,24 @@ export default class GameScene extends Phaser.Scene {
     for (const pending of this.pendingShiftPresses.values()) window.clearTimeout(pending.timerId);
     this.pendingShiftPresses.clear();
     this.progress.completedRooms.clear();
-    this.progress.firstShiftSide = undefined;
-    this.progress.roomNineReturnPending = false;
-    this.progress.backdoorAttempt = false;
+    data.savedProgress?.completedRooms.forEach((room) => this.progress.completedRooms.add(room));
+    this.currentRoomNumber = data.savedProgress?.currentRoomNumber ?? 0;
+    this.progress.firstShiftSide = data.savedProgress?.firstShiftSide;
+    this.progress.roomNineReturnPending = data.savedProgress?.roomNineReturnPending ?? false;
+    this.progress.backdoorAttempt = data.savedProgress?.backdoorAttempt ?? false;
     this.lastRunTimerText = '';
-    this.progress.enteredControlRoomEarly = data.enteredControlRoomEarly ?? false;
+    this.progress.enteredControlRoomEarly = data.savedProgress?.enteredControlRoomEarly
+      ?? data.enteredControlRoomEarly
+      ?? false;
+    if (data.savedProgress) {
+      this.progress.unauthorizedControlRoomVisits = data.savedProgress.unauthorizedControlRoomVisits;
+      this.registry.set('narrator-replay-active', data.savedProgress.narrationPhase === 'replay');
+      this.registry.set(
+        'shift-control-unauthorized-visits',
+        data.savedProgress.unauthorizedControlRoomVisits,
+      );
+      this.registry.set('shift-run-started-at', data.savedProgress.runStartedAt);
+    }
     this.waitingForEntryShiftRelease = !data.entryShiftAlreadyReleased;
     this.roomAdvanceAvailableAt = 0;
   }
@@ -143,6 +160,11 @@ export default class GameScene extends Phaser.Scene {
 
   private enterRequestedRoom(data: GameSceneData): void {
     this.startRunTimerIfNeeded();
+
+    if (data.savedProgress) {
+      this.createRoom(data.savedProgress.currentRoomNumber);
+      return;
+    }
 
     if (data.backdoorAttempt) {
       this.progress.enteredControlRoomEarly = true;
@@ -205,6 +227,7 @@ export default class GameScene extends Phaser.Scene {
     this.operatorPanel.showText(requiresBriefDelay
       ? localizedClosingText
       : `${localizedClosingText}\n\n${continuePrompt}`);
+    this.persistProgress();
 
     if (!requiresBriefDelay) return;
 
@@ -217,6 +240,7 @@ export default class GameScene extends Phaser.Scene {
   public finishGame(closingText: TranslationKey, narratorMessage?: TranslationKey): void {
     if (this.endingTransitionInProgress) return;
 
+    rewardedHintService.clearProgress();
     this.completionTime = this.getCompletionTime();
     this.registry.remove([
       'shift-run-started-at',
@@ -361,6 +385,7 @@ export default class GameScene extends Phaser.Scene {
   private returnToTitleAfterEnding(): void {
     if (this.endingStage !== 'disconnected') return;
 
+    this.requestInterstitial('game_completed');
     this.endingStage = 'transition';
     this.endingDisplayObjects.forEach((object) => object.destroy());
     this.endingDisplayObjects.length = 0;
@@ -375,6 +400,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   public returnToStart(): void {
+    rewardedHintService.clearProgress();
     this.scene.start('StartScene');
   }
 
@@ -456,6 +482,39 @@ export default class GameScene extends Phaser.Scene {
     }
   };
 
+  private requestInterstitial(placement = 'room_completed'): void {
+    rewardedHintService.showInterstitial(
+      placement,
+      () => {
+        this.sound.pauseAll();
+        this.scene.pause();
+      },
+      () => {
+        this.sound.resumeAll();
+        this.scene.resume('GameScene');
+      },
+    );
+  }
+
+  private persistProgress(): void {
+    const runStartedAt = Number(this.registry.get('shift-run-started-at'));
+    if (!Number.isFinite(runStartedAt) || runStartedAt <= 0) return;
+
+    rewardedHintService.saveProgress({
+      version: 1,
+      currentRoomNumber: this.currentRoomNumber,
+      completedRooms: [...this.progress.completedRooms],
+      firstShiftSide: this.progress.firstShiftSide,
+      roomNineReturnPending: this.progress.roomNineReturnPending ?? false,
+      enteredControlRoomEarly: this.progress.enteredControlRoomEarly ?? false,
+      backdoorAttempt: this.progress.backdoorAttempt ?? false,
+      unauthorizedControlRoomVisits: this.progress.unauthorizedControlRoomVisits ?? 0,
+      returningToStart: this.returningToStart,
+      narrationPhase: this.narrationPhase,
+      runStartedAt,
+    });
+  }
+
   private createAudioControls(): void {
     AudioManager.attach(this);
     new AudioToggleEntity(this);
@@ -532,7 +591,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
 
-    const side = RoomBaseStrategy.getShiftSide(event.code);
+    const side = getShiftSide(event);
     if (!side) {
       if (this.waitingForEntryShiftRelease || this.roomCompleted || this.showingPrototypeEnd) return;
       this.currentRoom?.handleKeyDown(event);
@@ -556,7 +615,7 @@ export default class GameScene extends Phaser.Scene {
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
     if (this.endingStage) return;
 
-    const side = RoomBaseStrategy.getShiftSide(event.code);
+    const side = getShiftSide(event);
     if (!side) {
       if (!this.waitingForEntryShiftRelease && !this.roomCompleted && !this.showingPrototypeEnd) {
         this.currentRoom?.handleKeyUp(event);
@@ -613,6 +672,7 @@ export default class GameScene extends Phaser.Scene {
         this.showHint('copy.eso-sigamos-hacia-adelante-no-hay-ningun-motivo-para-v');
         return;
       }
+      if (!this.inControlRoom) this.requestInterstitial();
       this.advanceRoom();
       return;
     }
@@ -686,6 +746,7 @@ export default class GameScene extends Phaser.Scene {
     if (!room) {
       this.currentRoom = undefined;
       this.showPrototypeEnd();
+      this.persistProgress();
       return;
     }
 
@@ -714,6 +775,7 @@ export default class GameScene extends Phaser.Scene {
         if (openingNarration) this.showHint(openingNarration);
         this.roomNarrationIndex = 1;
       }
+      this.persistProgress();
       return;
     }
 
@@ -723,6 +785,7 @@ export default class GameScene extends Phaser.Scene {
       this.roomCompleted = true;
       const returnPhase = this.narrationPhase === 'replay' ? 'second-return' : 'return';
       this.showHint(getRoomNarration(returnPhase, roomNumber) ?? 'copy.no-hace-falta-seguir-retrocediendo');
+      this.persistProgress();
       return;
     }
 
@@ -734,6 +797,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.progress.completedRooms.has(roomNumber)) {
       this.completeRoom('copy.esta-ya-la-conoces-no-hace-falta-volver-a-resolverla');
     }
+    this.persistProgress();
   }
 
   private advanceRoom(): void {

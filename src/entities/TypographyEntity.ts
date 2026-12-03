@@ -36,7 +36,7 @@ export type TypographyVariant =
 type TypographyStyle = Phaser.Types.GameObjects.Text.TextStyle;
 
 const SHARED_STYLE: TypographyStyle = {
-  fontFamily: 'IBM Plex Mono, Menlo, monospace',
+  fontFamily: 'SFMono-Regular, Consolas, "Liberation Mono", monospace',
 };
 
 const VARIANT_STYLES: Record<Exclude<TypographyVariant, 'custom'>, TypographyStyle> = {
@@ -60,13 +60,13 @@ const VARIANT_STYLES: Record<Exclude<TypographyVariant, 'custom'>, TypographySty
   },
   'room-number': {
     color: '#555555',
-    fontFamily: 'IBM Plex Sans, Arial, sans-serif',
+    fontFamily: 'system-ui, Arial, sans-serif',
     fontSize: '24px',
     fontStyle: '300',
   },
   'run-timer': {
     color: '#777777',
-    fontFamily: 'IBM Plex Sans, Arial, sans-serif',
+    fontFamily: 'system-ui, Arial, sans-serif',
     fontSize: '16px',
     fontStyle: '300',
   },
@@ -87,8 +87,8 @@ const VARIANT_STYLES: Record<Exclude<TypographyVariant, 'custom'>, TypographySty
   'ending-disconnect': { color: '#f2f2f2', fontSize: '26px', align: 'center' },
   'ending-time': { color: '#f2f2f2', fontSize: '18px', align: 'center' },
   'ending-time-note': { color: '#b8b8b8', fontSize: '13px', align: 'center' },
-  'hint-button': { color: '#333333', fontFamily: 'IBM Plex Sans, Arial, sans-serif', fontSize: '21px', fontStyle: '500', align: 'center' },
-  'hint-ad-badge': { color: '#ffffff', fontFamily: 'IBM Plex Sans, Arial, sans-serif', fontSize: '7px', fontStyle: '500', align: 'center' },
+  'hint-button': { color: '#333333', fontFamily: 'system-ui, Arial, sans-serif', fontSize: '21px', fontStyle: '500', align: 'center' },
+  'hint-ad-badge': { color: '#ffffff', fontFamily: 'system-ui, Arial, sans-serif', fontSize: '7px', fontStyle: '500', align: 'center' },
   'ending-heading': { color: '#111111', fontSize: '34px' },
   'ending-copy': { color: '#555555', fontSize: '17px' },
   'ending-label': { color: '#777777', fontSize: '14px' },

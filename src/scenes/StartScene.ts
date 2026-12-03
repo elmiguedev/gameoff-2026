@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { MORSE_SIGNAL_EVENT } from '../input/MorseInputComponent';
+import { getShiftSide, type ShiftSide } from '../input/ShiftKey';
 import { AudioManager } from '../audio/AudioManager';
 import AudioToggleEntity from '../entities/AudioToggleEntity';
 import LanguageToggleEntity from '../entities/LanguageToggleEntity';
@@ -13,7 +14,7 @@ export default class StartScene extends Phaser.Scene {
   private static readonly START_DELAY_MS = 180;
   private static readonly IDLE_HINT_DELAY_MS = 5000;
 
-  private readonly heldShifts = new Set<string>();
+  private readonly heldShifts = new Set<ShiftSide>();
   private startTimer?: number;
   private idleHintTimer?: number;
   private transitionStarted = false;
@@ -34,12 +35,13 @@ export default class StartScene extends Phaser.Scene {
       return;
     }
 
-    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+    const side = getShiftSide(event);
+    if (side) {
       if (this.startTimer !== undefined) {
         window.clearTimeout(this.startTimer);
         this.startTimer = undefined;
       }
-      this.heldShifts.add(event.code);
+      this.heldShifts.add(side);
       return;
     }
 
@@ -50,9 +52,10 @@ export default class StartScene extends Phaser.Scene {
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
-    if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') return;
+    const side = getShiftSide(event);
+    if (!side) return;
 
-    this.heldShifts.delete(event.code);
+    this.heldShifts.delete(side);
     if (this.transitionStarted || this.startTimer !== undefined) return;
 
     this.startTimer = window.setTimeout(() => {
@@ -122,6 +125,8 @@ export default class StartScene extends Phaser.Scene {
     } else if (operatorNewSession) {
       this.registry.set('operator-new-session-pending', false);
       this.startNotice = 'copy.nueva-sesion-iniciada';
+    } else if (rewardedHintService.resumeProgress) {
+      this.startNotice = 'copy.partida-restaurada';
     }
     if (this.startNotice) {
       this.idleMessageKey = this.startNotice;
@@ -153,6 +158,15 @@ export default class StartScene extends Phaser.Scene {
 
     if (secretVictory) {
       this.scene.start('MorseVictoryScene', { signal: 'SOS' });
+      return;
+    }
+
+    const savedProgress = rewardedHintService.resumeProgress;
+    if (savedProgress && !backdoorAttempt) {
+      this.scene.start('GameScene', {
+        savedProgress,
+        entryShiftAlreadyReleased: true,
+      });
       return;
     }
 

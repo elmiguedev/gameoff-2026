@@ -1,5 +1,6 @@
 {
   "copy.cargando": "LOADING…",
+  "copy.partida-restaurada": "Your run is where you left it. Press Shift to continue.",
   "copy.presiona-shift-para-continuar": "PRESS SHIFT TO CONTINUE",
   "copy.presiona-shift-para-volver-al-inicio": "PRESS SHIFT TO RETURN TO THE TITLE",
   "copy.hint-ad-not-completed": "The ad was not completed. The hint stays under lock and key.",
@@ -114,7 +115,7 @@
   "copy.veo-que-cambiaste-de-opinion": "I see you changed your mind.",
   "copy.lo-lograste-encontraste-el-camino-de-vuelta-cuando-qui": "You did it: you found the way back. Whenever you are ready, we can continue.",
   "copy.el-camino-hasta-aca-parece-bastante-convencido-de-una": "The path here seems very committed to going one way.",
-  "copy.no-iba-a-ser-tan-sencillo-esta-vez-shift-solo-no-hace": "It was never going to be that easy. The idea is to go back, not keep moving forward. Sometimes the way out is the way you came in.",
+  "copy.no-iba-a-ser-tan-sencillo-esta-vez-shift-solo-no-hace": "The game is called SHIFT for a reason. In a form, for example, pairing it with the right key can take you back to the previous field.",
   "copy.retroceso-un-metodo-bastante-literal-pero-no-es-la-uni": "Backspace. A rather literal method. But it is not the only way back.",
   "copy.insistir-con-retroceso-no-va-a-cambiar-la-direccion-de": "Insisting on Backspace will not change the direction of the run.",
   "copy.tab-suele-avanzar-entre-opciones-no-siempre-hace-falta": "Tab usually moves forward through options. Moving forward is not always what you need.",

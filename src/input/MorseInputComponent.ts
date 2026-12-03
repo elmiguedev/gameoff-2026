@@ -4,6 +4,7 @@ import {
   recognizeMorseSignal,
   type MorseSignal,
 } from './MorseSignal';
+import { getShiftSide, type ShiftSide } from './ShiftKey';
 
 export { recognizeMorseSignal, isRescueMorseSignal } from './MorseSignal';
 export type { MorseSignal } from './MorseSignal';
@@ -11,7 +12,7 @@ export type { MorseSignal } from './MorseSignal';
 export const MORSE_SIGNAL_EVENT = 'morse-signal';
 
 interface ActivePulse {
-  code: 'ShiftLeft' | 'ShiftRight';
+  side: ShiftSide;
   modified: boolean;
 }
 
@@ -29,7 +30,8 @@ export default class MorseInputComponent {
   readonly handleKeyDown = (event: KeyboardEvent): void => {
     if (!this.enabled) return;
 
-    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+    const side = getShiftSide(event);
+    if (side) {
       if (event.repeat) return;
 
       if (this.activePulse) {
@@ -38,7 +40,7 @@ export default class MorseInputComponent {
       }
 
       this.activePulse = {
-        code: event.code,
+        side,
         modified: false,
       };
       this.recorder.startPress(event.timeStamp);
@@ -55,10 +57,8 @@ export default class MorseInputComponent {
   readonly handleKeyUp = (event: KeyboardEvent): void => {
     if (!this.enabled) return;
 
-    if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') return;
-
     const pulse = this.activePulse;
-    if (!pulse || pulse.code !== event.code) return;
+    if (!pulse || pulse.side !== getShiftSide(event)) return;
 
     this.activePulse = undefined;
     if (pulse.modified) {

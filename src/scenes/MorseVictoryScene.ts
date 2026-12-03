@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { AudioManager } from '../audio/AudioManager';
 import AudioToggleEntity from '../entities/AudioToggleEntity';
 import TypographyEntity from '../entities/TypographyEntity';
+import { getShiftSide } from '../input/ShiftKey';
 
 interface MorseVictorySceneData {
   signal?: 'SOS' | 'WIN';
@@ -9,7 +10,7 @@ interface MorseVictorySceneData {
 
 export default class MorseVictoryScene extends Phaser.Scene {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') return;
+    if (!getShiftSide(event)) return;
     this.scene.start('StartScene');
   };
 

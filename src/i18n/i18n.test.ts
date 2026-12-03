@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import englishCatalog from './en.json';
 import spanishCatalog from './es.json';
-import { detectBrowserLanguage, t } from './i18n';
+import { detectBrowserLanguage, getLanguage, setInitialLanguage, t } from './i18n';
 
 describe('language selection', () => {
   test('uses Spanish when the browser language is Spanish', () => {
@@ -11,6 +11,13 @@ describe('language selection', () => {
   test('uses English for English and unsupported browser languages', () => {
     expect(detectBrowserLanguage(['en-GB'])).toBe('en');
     expect(detectBrowserLanguage(['fr-FR'])).toBe('en');
+  });
+
+  test('uses the platform language for the initial game language', () => {
+    setInitialLanguage('es-AR');
+    expect(getLanguage()).toBe('es');
+    setInitialLanguage('fr-FR');
+    expect(getLanguage()).toBe('en');
   });
 
   test('keeps language catalogs in sync and translates by key', () => {

@@ -1,5 +1,6 @@
 {
   "copy.cargando": "CARGANDO…",
+  "copy.partida-restaurada": "La partida sigue donde la dejaste. Presioná Shift para continuar.",
   "copy.presiona-shift-para-continuar": "PRESIONÁ SHIFT PARA CONTINUAR",
   "copy.presiona-shift-para-volver-al-inicio": "PRESIONÁ SHIFT PARA VOLVER AL INICIO",
   "copy.hint-ad-not-completed": "El anuncio no se completó. La pista sigue bajo llave.",
@@ -114,7 +115,7 @@
   "copy.veo-que-cambiaste-de-opinion": "Veo que cambiaste de opinión.",
   "copy.lo-lograste-encontraste-el-camino-de-vuelta-cuando-qui": "Lo lograste: encontraste el camino de vuelta. Cuando quieras, seguimos.",
   "copy.el-camino-hasta-aca-parece-bastante-convencido-de-una": "El camino hasta acá parece bastante convencido de una sola dirección.",
-  "copy.no-iba-a-ser-tan-sencillo-esta-vez-shift-solo-no-hace": "No iba a ser tan sencillo esta vez. La idea es volver, no seguir avanzando. A veces la salida está justo por donde viniste.",
+  "copy.no-iba-a-ser-tan-sencillo-esta-vez-shift-solo-no-hace": "El juego se llama SHIFT por algo. En un formulario, por ejemplo, si lo combinás con la tecla indicada, podés volver al campo anterior.",
   "copy.retroceso-un-metodo-bastante-literal-pero-no-es-la-uni": "Retroceso. Un método bastante literal. Pero no es la única forma de volver.",
   "copy.insistir-con-retroceso-no-va-a-cambiar-la-direccion-de": "Insistir con Retroceso no va a cambiar la dirección del recorrido.",
   "copy.tab-suele-avanzar-entre-opciones-no-siempre-hace-falta": "Tab suele avanzar entre opciones. No siempre hace falta avanzar.",
